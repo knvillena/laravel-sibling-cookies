@@ -48,7 +48,7 @@ class CheckCommand extends Command
         $scope = $domain !== '' ? $domain : $appHost;
 
         $sessionCookie = (string) config('session.cookie', '');
-        $xsrfCookie = (string) config('sibling_cookies.xsrf_cookie', 'XSRF-TOKEN');
+        $xsrfCookie = (string) (config('sibling_cookies.xsrf_cookie') ?: 'XSRF-TOKEN');
         $rememberSummary = $this->rememberNames === []
             ? 'none'
             : implode(', ', array_map(
@@ -133,7 +133,7 @@ class CheckCommand extends Command
             $this->result('PASS', 'xsrf.wiring', 'CSRF middleware resolves to SiblingPreventRequestForgery.');
         }
 
-        $xsrfCookie = (string) config('sibling_cookies.xsrf_cookie', 'XSRF-TOKEN');
+        $xsrfCookie = (string) (config('sibling_cookies.xsrf_cookie') ?: 'XSRF-TOKEN');
         $isLocalHost = in_array($appHost, ['localhost', '127.0.0.1', '[::1]', '::1'], true);
         if ($xsrfCookie === 'XSRF-TOKEN' && ($domain !== '' || $isLocalHost)) {
             $scope = $domain !== '' ? $domain : $appHost;
@@ -144,7 +144,7 @@ class CheckCommand extends Command
 
         $sessionCookie = (string) config('session.cookie', '');
         $rememberPrefix = (string) config('sibling_cookies.remember_cookie', '');
-        if ($sessionCookie === 'laravel-session' || $rememberPrefix === 'laravel_remember') {
+        if (in_array($sessionCookie, ['laravel_session', 'laravel-session'], true) || $rememberPrefix === 'laravel_remember') {
             $this->result('WARN', 'names.app-name', 'Name derived from the default APP_NAME; sibling apps probably use the same. Set APP_NAME, or SESSION_COOKIE/REMEMBER_COOKIE.');
         } else {
             $this->result('PASS', 'names.app-name', 'Session and remember cookie names are not using the default APP_NAME.');
@@ -254,7 +254,7 @@ class CheckCommand extends Command
             if (str_contains($entry, '://')) {
                 $this->result('WARN', 'sanctum.entries', "Stateful entry '{$entry}' contains a scheme and never matches; remove the scheme.");
             } elseif (str_starts_with($entry, '.')) {
-                $this->result('WARN', 'sanctum.entries', "Stateful entry '{$entry}' starts with '.'; not a wildcard here; use '*.domain.com'.");
+                $this->result('WARN', 'sanctum.entries', "Stateful entry '{$entry}' starts with '.'; not a wildcard here; list each frontend host (with port) instead.");
             } elseif (str_starts_with($entry, '*')) {
                 $this->result('WARN', 'sanctum.entries', "Stateful entry '{$entry}' starts with '*'; '*' also matches '/', so referers whose path contains the domain match too.");
             }
