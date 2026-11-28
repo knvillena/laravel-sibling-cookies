@@ -12,7 +12,7 @@ class SiblingPreventRequestForgery extends PreventRequestForgery
         $cookie = parent::newCookie($request, $config);
 
         return new Cookie(
-            config('sibling_cookies.xsrf_cookie'),
+            config('sibling_cookies.xsrf_cookie') ?: 'XSRF-TOKEN',
             $cookie->getValue(),
             $cookie->getExpiresTime(),
             $cookie->getPath(),
