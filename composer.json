@@ -1,0 +1,54 @@
+{
+    "name": "knvillena/laravel-sibling-cookies",
+    "description": "Per-app XSRF and remember-me cookie names for Laravel apps that share a parent cookie domain, plus a setup checker.",
+    "keywords": ["laravel", "sanctum", "csrf", "xsrf", "cookies", "subdomain", "spa"],
+    "license": "MIT",
+    "homepage": "https://github.com/knvillena/laravel-sibling-cookies",
+    "authors": [
+        {
+            "name": "knvillena",
+            "homepage": "https://github.com/knvillena"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/knvillena/laravel-sibling-cookies/issues",
+        "source": "https://github.com/knvillena/laravel-sibling-cookies"
+    },
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^13.0",
+        "laravel/sanctum": "^4.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.4|^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Knvillena\\SiblingCookies\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Knvillena\\SiblingCookies\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Knvillena\\SiblingCookies\\SiblingCookiesServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
