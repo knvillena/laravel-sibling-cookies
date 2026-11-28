@@ -138,7 +138,7 @@ it('warns names.xsrf-default on shared domain and on localhost, and passes on no
 
 it('warns names.app-name when default APP_NAME cookie names are used', function () {
     configurePassingCheck();
-    config()->set('session.cookie', 'laravel-session');
+    config()->set('session.cookie', 'laravel_session');
 
     $this->artisan('sibling-cookies:check')
         ->expectsOutputToContain('names.app-name Name derived from the default APP_NAME')

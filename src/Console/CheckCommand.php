@@ -144,7 +144,7 @@ class CheckCommand extends Command
 
         $sessionCookie = (string) config('session.cookie', '');
         $rememberPrefix = (string) config('sibling_cookies.remember_cookie', '');
-        if ($sessionCookie === 'laravel-session' || $rememberPrefix === 'laravel_remember') {
+        if (in_array($sessionCookie, ['laravel_session', 'laravel-session'], true) || $rememberPrefix === 'laravel_remember') {
             $this->result('WARN', 'names.app-name', 'Name derived from the default APP_NAME; sibling apps probably use the same. Set APP_NAME, or SESSION_COOKIE/REMEMBER_COOKIE.');
         } else {
             $this->result('PASS', 'names.app-name', 'Session and remember cookie names are not using the default APP_NAME.');

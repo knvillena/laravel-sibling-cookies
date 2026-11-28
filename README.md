@@ -10,7 +10,7 @@ When multiple Laravel apps live under one parent domain and set `SESSION_DOMAIN=
 |---|---|---|
 | XSRF token | `XSRF-TOKEN` | Sibling app overwrites the cookie with its own encrypted token; writes on the first app fail with **419 CSRF token mismatch** when Laravel checks the token. |
 | Remember-me | `remember_web_<sha1>` | Identical in every app using the `web` guard. Signing in with "remember me" on one app overwrites the other app's cookie, silently dropping remember-me. |
-| Session | `laravel-session` | Collides if `APP_NAME` was never changed. Set a unique `APP_NAME` or `SESSION_COOKIE` per app. |
+| Session | `laravel_session` | Collides if `APP_NAME` was never changed. Set a unique `APP_NAME` or `SESSION_COOKIE` per app. |
 
 For example, suppose two SPAs share `.example.test`:
 
@@ -226,7 +226,7 @@ The checker inspects only the current app's configuration. Run it in every app s
   - Active logged-in sessions survive the upgrade unchanged.
   - Users whose session has expired and who rely only on remember-me must sign in once.
   - The old `remember_web_<sha1>` cookie is ignored and left to expire naturally (up to 400 days). The package intentionally does not delete it because it may belong to a sibling app.
-- **Session cookie:** the package does not rename the session cookie. If two apps share `laravel-session`, changing `SESSION_COOKIE` signs users in that app out once.
+- **Session cookie:** the package does not rename the session cookie. If two apps share `laravel_session`, changing `SESSION_COOKIE` signs users in that app out once.
 - **Config caching:** run `php artisan config:cache` after updating env values.
 
 ## Local development
