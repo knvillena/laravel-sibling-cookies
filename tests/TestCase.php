@@ -80,7 +80,7 @@ abstract class TestCase extends Orchestra
             $router->post('/api/ping', fn () => 'pong');
             $router->get('/api/me', fn () => [
                 'id' => Auth::id(),
-                'via_remember' => Auth::viaRemember(),
+                'via_remember' => Auth::guard('web')->viaRemember(),
             ]);
         });
     }
