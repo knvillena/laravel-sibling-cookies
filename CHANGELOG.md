@@ -2,7 +2,7 @@
 
 All notable changes to `knvillena/laravel-sibling-cookies` will be documented in this file.
 
-## 1.0.0 - Unreleased
+## 1.0.0 - 2026-11-28
 
 - Add `SiblingPreventRequestForgery` middleware to issue the XSRF cookie under `config('sibling_cookies.xsrf_cookie')`, bound automatically for `PreventRequestForgery`, `ValidateCsrfToken` and `VerifyCsrfToken`.
 - Add `SiblingSessionGuard` extending `SessionGuard` to issue remember-me cookies under `config('sibling_cookies.remember_cookie').'_'.$guard` while preserving `SessionGuard`'s session key.
