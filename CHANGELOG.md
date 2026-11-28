@@ -2,6 +2,12 @@
 
 All notable changes to `knvillena/laravel-sibling-cookies` will be documented in this file.
 
+## 1.0.1 - 2026-11-28
+
+- Fix `sibling-cookies:check` passing `names.app-name` on default Laravel 13 installs: it now detects `laravel_session` as well as `laravel-session`.
+- Fix the `sanctum.entries` warning for entries starting with `.`, which recommended `*.domain.com` while the next check warned about it.
+- Fall back to `XSRF-TOKEN` when `XSRF_COOKIE` is blank instead of throwing on every web response.
+
 ## 1.0.0 - 2026-11-28
 
 - Add `SiblingPreventRequestForgery` middleware to issue the XSRF cookie under `config('sibling_cookies.xsrf_cookie')`, bound automatically for `PreventRequestForgery`, `ValidateCsrfToken` and `VerifyCsrfToken`.
