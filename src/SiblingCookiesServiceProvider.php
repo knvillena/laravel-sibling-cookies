@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\ServiceProvider;
 use Knvillena\SiblingCookies\Auth\SiblingSessionGuard;
+use Knvillena\SiblingCookies\Console\CheckCommand;
 use Knvillena\SiblingCookies\Http\Middleware\SiblingPreventRequestForgery;
 
 class SiblingCookiesServiceProvider extends ServiceProvider
@@ -47,5 +48,14 @@ class SiblingCookiesServiceProvider extends ServiceProvider
         });
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        $this->publishes([
+            __DIR__.'/../config/sibling_cookies.php' => config_path('sibling_cookies.php'),
+        ], 'sibling-cookies-config');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CheckCommand::class]);
+        }
+    }
 }
