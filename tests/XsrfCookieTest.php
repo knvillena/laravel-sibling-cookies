@@ -31,6 +31,23 @@ it('sets the renamed xsrf cookie on web routes with session cookie attributes', 
         ->and($cookie->isHttpOnly())->toBeFalse();
 });
 
+it('preserves auto-HTTPS secure cookie behavior when session.secure is null', function () {
+    config()->set('session.secure', null);
+
+    $httpsCookie = $this->get('https://api.domain.test/web')
+        ->assertOk()
+        ->getCookie('myapp-xsrf-token', decrypt: false);
+
+    $httpCookie = $this->get('http://api.domain.test/web')
+        ->assertOk()
+        ->getCookie('myapp-xsrf-token', decrypt: false);
+
+    expect($httpsCookie)->not->toBeNull()
+        ->and($httpsCookie->isSecure())->toBeTrue()
+        ->and($httpCookie)->not->toBeNull()
+        ->and($httpCookie->isSecure())->toBeFalse();
+});
+
 it('sets the renamed xsrf cookie on sanctum csrf-cookie route', function () {
     $response = $this->get('/sanctum/csrf-cookie');
 

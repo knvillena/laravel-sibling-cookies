@@ -17,7 +17,7 @@ class SiblingPreventRequestForgery extends PreventRequestForgery
             $cookie->getExpiresTime(),
             $cookie->getPath(),
             $cookie->getDomain(),
-            $cookie->isSecure(),
+            $config['secure'] ?? null,
             $cookie->isHttpOnly(),
             $cookie->isRaw(),
             $cookie->getSameSite(),
