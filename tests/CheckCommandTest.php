@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -142,6 +143,14 @@ it('warns names.app-name when default APP_NAME cookie names are used', function 
 
     $this->artisan('sibling-cookies:check')
         ->expectsOutputToContain('names.app-name Name derived from the default APP_NAME')
+        ->assertExitCode(0);
+
+    configurePassingCheck();
+    config()->set('sibling_cookies.remember_cookie', '');
+
+    $this->artisan('sibling-cookies:check')
+        ->expectsOutputToContain('names.app-name Name derived from the default APP_NAME')
+        ->expectsOutputToContain('remember=web=laravel_remember_web')
         ->assertExitCode(0);
 });
 
@@ -320,5 +329,69 @@ it('warns origins.none when no --origin or FRONTEND_URL is set', function () {
 
     $this->artisan('sibling-cookies:check')
         ->expectsOutputToContain('origins.none No frontend origin')
+        ->assertExitCode(0);
+});
+
+it('compares domain.app and domain.frontend case-insensitively', function () {
+    configurePassingCheck();
+    config()->set('app.url', 'https://API.Domain.Test');
+    config()->set('session.domain', '.DOMAIN.TEST');
+    config()->set('sanctum.stateful', ['SPA.Domain.Test']);
+    config()->set('cors.allowed_origins', ['https://SPA.Domain.Test']);
+
+    $this->artisan('sibling-cookies:check', ['--origin' => ['https://SPA.Domain.Test']])
+        ->expectsOutputToContain('domain.app App host api.domain.test matches session domain domain.test')
+        ->expectsOutputToContain('domain.frontend SPA at https://SPA.Domain.Test can read cookies for domain.test')
+        ->doesntExpectOutputToContain('FAIL')
+        ->assertExitCode(0);
+
+    config()->set('session.domain', null);
+    config()->set('app.url', 'https://APP.Domain.Test');
+    config()->set('sanctum.stateful', ['app.domain.test']);
+
+    $this->artisan('sibling-cookies:check', ['--origin' => ['https://app.domain.test']])
+        ->expectsOutputToContain('domain.frontend SPA at https://app.domain.test can read cookies for app.domain.test')
+        ->doesntExpectOutputToContain('FAIL')
+        ->assertExitCode(0);
+});
+
+it('strips app.url subpath when checking cors.csrf-path and cors.api-paths', function () {
+    configurePassingCheck();
+    config()->set('app.url', 'https://api.domain.test/app');
+    Route::middleware('api')->get('/api/users', fn () => 'ok');
+
+    $this->artisan('sibling-cookies:check')
+        ->expectsOutputToContain('cors.csrf-path CORS covers /sanctum/csrf-cookie')
+        ->expectsOutputToContain('cors.api-paths CORS covers all api routes')
+        ->doesntExpectOutputToContain('WARN')
+        ->doesntExpectOutputToContain('FAIL')
+        ->assertExitCode(0);
+});
+
+it('does not crash when the Kernel contract binding lacks getMiddlewareGroups', function () {
+    configurePassingCheck();
+    $app = $this->app;
+    $this->app->instance(Kernel::class, new class($app) implements Kernel
+    {
+        public function __construct(private $app) {}
+
+        public function bootstrap(): void {}
+
+        public function handle($request)
+        {
+            return response('ok');
+        }
+
+        public function terminate($request, $response): void {}
+
+        public function getApplication()
+        {
+            return $this->app;
+        }
+    });
+
+    $this->artisan('sibling-cookies:check')
+        ->expectsOutputToContain('xsrf.wiring CSRF middleware resolves to SiblingPreventRequestForgery')
+        ->doesntExpectOutputToContain('FAIL')
         ->assertExitCode(0);
 });

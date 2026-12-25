@@ -139,3 +139,77 @@ it('resolves the web guard as both SessionGuard and SiblingSessionGuard', functi
     expect($guard)->toBeInstanceOf(SessionGuard::class)
         ->and($guard)->toBeInstanceOf(SiblingSessionGuard::class);
 });
+
+it('falls back to laravel_remember prefix when remember_cookie config is blank', function (?string $value) {
+    $this->createUser();
+    config()->set('sibling_cookies.remember_cookie', $value);
+
+    expect(Auth::guard('web')->getRecallerName())->toBe('laravel_remember_web');
+
+    $this->post('/remember-login')
+        ->assertOk()
+        ->assertCookie('laravel_remember_web')
+        ->assertCookieMissing('_web');
+})->with([
+    'null' => null,
+    'empty' => '',
+    'whitespace' => '   ',
+]);
+
+it('falls back cleanly for blank REMEMBER_COOKIE and empty or non-ASCII APP_NAME', function (?string $rememberEnv, ?string $appName, string $expected) {
+    $previous = [];
+    foreach (['REMEMBER_COOKIE', 'APP_NAME'] as $key) {
+        $previous[$key] = [
+            'getenv' => getenv($key),
+            'has_env' => array_key_exists($key, $_ENV),
+            'env' => $_ENV[$key] ?? null,
+            'has_server' => array_key_exists($key, $_SERVER),
+            'server' => $_SERVER[$key] ?? null,
+        ];
+    }
+
+    try {
+        foreach (['REMEMBER_COOKIE' => $rememberEnv, 'APP_NAME' => $appName] as $key => $value) {
+            if ($value === null) {
+                putenv($key);
+                unset($_ENV[$key], $_SERVER[$key]);
+            } else {
+                putenv("{$key}={$value}");
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+            }
+        }
+
+        $config = require __DIR__.'/../config/sibling_cookies.php';
+
+        expect($config['remember_cookie'])->toBe($expected);
+    } finally {
+        foreach ($previous as $key => $state) {
+            if ($state['getenv'] === false) {
+                putenv($key);
+            } else {
+                putenv("{$key}={$state['getenv']}");
+            }
+
+            if ($state['has_env']) {
+                $_ENV[$key] = $state['env'];
+            } else {
+                unset($_ENV[$key]);
+            }
+
+            if ($state['has_server']) {
+                $_SERVER[$key] = $state['server'];
+            } else {
+                unset($_SERVER[$key]);
+            }
+        }
+    }
+})->with([
+    'empty REMEMBER_COOKIE falls back to APP_NAME' => ['', 'My App', 'my_app_remember'],
+    'whitespace REMEMBER_COOKIE falls back to APP_NAME' => ['   ', 'My App', 'my_app_remember'],
+    'unset REMEMBER_COOKIE with non-ASCII APP_NAME' => [null, '日本語', 'laravel_remember'],
+    'unset REMEMBER_COOKIE with punctuation APP_NAME' => [null, '---', 'laravel_remember'],
+    'unset REMEMBER_COOKIE with empty APP_NAME' => [null, '', 'laravel_remember'],
+    'empty REMEMBER_COOKIE with non-ASCII APP_NAME' => ['', '日本語', 'laravel_remember'],
+    'both unset' => [null, null, 'laravel_remember'],
+]);

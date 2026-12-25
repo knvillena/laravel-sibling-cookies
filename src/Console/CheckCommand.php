@@ -5,6 +5,7 @@ namespace Knvillena\SiblingCookies\Console;
 use Fruitcake\Cors\CorsService;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
@@ -66,8 +67,8 @@ class CheckCommand extends Command
     private function checkDomain(array $origins): void
     {
         $appUrl = (string) config('app.url', '');
-        $appHost = (string) (parse_url($appUrl, PHP_URL_HOST) ?? '');
-        $domain = ltrim((string) config('session.domain', ''), '.');
+        $appHost = strtolower((string) (parse_url($appUrl, PHP_URL_HOST) ?? ''));
+        $domain = strtolower(ltrim((string) config('session.domain', ''), '.'));
         $matchesDomain = fn (string $host): bool => $host === $domain || str_ends_with($host, '.'.$domain);
 
         if ($domain !== '') {
@@ -79,7 +80,7 @@ class CheckCommand extends Command
         }
 
         foreach ($origins as $origin) {
-            $originHost = (string) (parse_url($origin, PHP_URL_HOST) ?? '');
+            $originHost = strtolower((string) (parse_url($origin, PHP_URL_HOST) ?? ''));
             $ok = $domain !== ''
                 ? ($originHost !== '' && $matchesDomain($originHost))
                 : ($originHost !== '' && $originHost === $appHost);
@@ -105,7 +106,8 @@ class CheckCommand extends Command
         $appHost = strtolower((string) (parse_url((string) config('app.url', ''), PHP_URL_HOST) ?? ''));
         $domain = ltrim((string) config('session.domain', ''), '.');
 
-        $webGroup = app(Kernel::class)->getMiddlewareGroups()['web'] ?? [];
+        $kernel = app(Kernel::class);
+        $webGroup = $kernel instanceof HttpKernel ? ($kernel->getMiddlewareGroups()['web'] ?? []) : [];
         $csrfClasses = [];
         foreach ($webGroup as $middleware) {
             if (is_string($middleware) && is_a($middleware, PreventRequestForgery::class, true)) {
@@ -143,7 +145,7 @@ class CheckCommand extends Command
         }
 
         $sessionCookie = (string) config('session.cookie', '');
-        $rememberPrefix = (string) config('sibling_cookies.remember_cookie', '');
+        $rememberPrefix = trim((string) config('sibling_cookies.remember_cookie', '')) ?: 'laravel_remember';
         if (in_array($sessionCookie, ['laravel_session', 'laravel-session'], true) || $rememberPrefix === 'laravel_remember') {
             $this->result('WARN', 'names.app-name', 'Name derived from the default APP_NAME; sibling apps probably use the same. Set APP_NAME, or SESSION_COOKIE/REMEMBER_COOKIE.');
         } else {
@@ -341,9 +343,14 @@ class CheckCommand extends Command
             return false;
         };
 
+        $appParts = parse_url($appUrl);
+        $baseUrl = is_array($appParts) && isset($appParts['scheme'], $appParts['host'])
+            ? $appParts['scheme'].'://'.$appParts['host'].(isset($appParts['port']) ? ':'.$appParts['port'] : '')
+            : '';
+
         if (config('sanctum.routes') !== false) {
             $prefix = trim((string) config('sanctum.prefix', 'sanctum'), '/');
-            $csrfRequest = Request::create(rtrim($appUrl, '/').'/'.$prefix.'/csrf-cookie');
+            $csrfRequest = Request::create($baseUrl.'/'.$prefix.'/csrf-cookie');
 
             if ($matchesCorsPath($csrfRequest)) {
                 $this->result('PASS', 'cors.csrf-path', "CORS covers /{$prefix}/csrf-cookie.");
@@ -359,7 +366,7 @@ class CheckCommand extends Command
             }
 
             $uri = ltrim($route->uri(), '/');
-            $routeRequest = Request::create(rtrim($appUrl, '/').'/'.$uri);
+            $routeRequest = Request::create($baseUrl.'/'.$uri);
 
             if (! $matchesCorsPath($routeRequest)) {
                 $uncoveredApiRoutes[] = $route->uri();

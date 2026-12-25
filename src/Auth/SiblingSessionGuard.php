@@ -14,6 +14,6 @@ class SiblingSessionGuard extends SessionGuard
 
     public function getRecallerName(): string
     {
-        return config('sibling_cookies.remember_cookie').'_'.$this->name;
+        return (trim((string) config('sibling_cookies.remember_cookie', '')) ?: 'laravel_remember').'_'.$this->name;
     }
 }
