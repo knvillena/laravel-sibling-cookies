@@ -2,6 +2,12 @@
 
 All notable changes to `knvillena/laravel-sibling-cookies` will be documented in this file.
 
+## 1.0.2 - 2026-12-26
+
+- Fix `SiblingPreventRequestForgery` stripping the auto-HTTPS `Secure` flag from the renamed XSRF cookie when `session.secure` is `null` (Laravel's default).
+- Tighten `laravel/sanctum` constraint to `^4.3.1` to match Laravel 13 compatibility and exclude `.gitattributes`/`.gitignore` from dist archives.
+- Update CI workflow to `actions/checkout@v7` (resolving Node.js 20 deprecation warnings) and add PHP 8.6 to the test matrix.
+
 ## 1.0.1 - 2026-11-28
 
 - Fix `sibling-cookies:check` passing `names.app-name` on default Laravel 13 installs: it now detects `laravel_session` as well as `laravel-session`.
