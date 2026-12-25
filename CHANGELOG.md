@@ -2,6 +2,13 @@
 
 All notable changes to `knvillena/laravel-sibling-cookies` will be documented in this file.
 
+## 1.0.3 - 2026-12-26
+
+- Fall back cleanly when `REMEMBER_COOKIE` is blank or `APP_NAME` slugs to an empty string (such as non-ASCII or punctuation-only names), and warn on `names.app-name` in `sibling-cookies:check` when the fallback prefix is active.
+- Normalize host and domain comparisons case-insensitively in `sibling-cookies:check`.
+- Strip any `APP_URL` subpath when checking CORS coverage for `/sanctum/csrf-cookie` and API routes.
+- Guard `getMiddlewareGroups()` in `sibling-cookies:check` against custom `Illuminate\Contracts\Http\Kernel` bindings that do not extend `Illuminate\Foundation\Http\Kernel`.
+
 ## 1.0.2 - 2026-12-26
 
 - Fix `SiblingPreventRequestForgery` stripping the auto-HTTPS `Secure` flag from the renamed XSRF cookie when `session.secure` is `null` (Laravel's default).
